@@ -1,12 +1,13 @@
-# QA Automation Portfolio – Playwright, Cypress & API Testing
+# QA Automation Portfolio – Playwright, Postman, SQL & Cypress
 
 [![Tests](https://github.com/sushmithabv/qa-automation-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/sushmithabv/qa-automation-portfolio/actions/workflows/tests.yml)
 
-A compact test automation project that shows how I structure UI and API test suites and run them in CI.
-It tests two public demo systems, so anyone can clone and run it:
+A compact test automation project that shows how I structure UI, API and database test suites and run them in CI.
+It tests public demo systems and a local database, so anyone can clone and run it:
 
 - **Swag Labs** (https://www.saucedemo.com) – a demo web shop for UI end-to-end tests
 - **JSONPlaceholder** (https://jsonplaceholder.typicode.com) – a public fake REST API for API tests
+- **A billing database** (SQLite, created fresh for every test) – for SQL data-validation tests
 
 > This is a personal portfolio project. My professional test automation work was for client systems and is confidential, so this repository uses public demo applications instead.
 
@@ -19,38 +20,45 @@ It tests two public demo systems, so anyone can clone and run it:
 | Fixtures | Custom Playwright fixtures in `tests/fixtures/` give each test ready page objects and a logged-in session |
 | Data-driven tests | Negative login and checkout-validation cases come from data tables in `tests/data/` |
 | API tests | REST checks with Playwright's request context: status codes, headers, response contract, filters, create/update/delete, 404 handling |
+| Postman / Newman | A Postman collection (`postman/`) with test scripts, request chaining and an environment file, run headless in CI with Newman and exported as JUnit results |
+| Database / SQL testing | A small utility-billing data model (`sql/`) with SQL queries that check business rules: invoice totals match their lines, line amounts match quantity × price, no orphan records, no overpayments, PAID status only when fully paid. Negative tests insert bad data on purpose to prove each query catches it, and constraint tests check UNIQUE, FOREIGN KEY and CHECK rules |
 | Second framework | A small Cypress suite (`cypress/`) covering the same smoke flows, with a custom `cy.login` command |
-| CI/CD | GitHub Actions runs type checks, all Playwright projects and the Cypress suite on every push and pull request, and keeps the HTML report as an artifact |
+| CI/CD | GitHub Actions runs type checks, all Playwright projects (UI, API, database), the Postman collection and the Cypress suite on every push and pull request, and keeps the reports as artifacts |
 | Stable tests | `data-test` attributes as selectors, web-first assertions (no fixed waits), traces and screenshots on failure, one retry only on CI |
 
 ## Project structure
 
 ```
-.github/workflows/tests.yml   CI pipeline (Playwright + Cypress jobs)
+.github/workflows/tests.yml   CI pipeline (Playwright, Postman and Cypress jobs)
 docs/TEST_PLAN.md             Test strategy, scope and test case list
+postman/                      Postman collection + environment (run with Newman)
+sql/                          Billing schema and seed data for database tests
 tests/
   pages/                      Page objects: Login, Inventory, Cart, Checkout
   fixtures/test-fixtures.ts   Custom fixtures (page objects, logged-in user)
   data/                       Test data for data-driven tests
   e2e/                        UI tests: login, product list, checkout
   api/                        REST API tests
+  db/                         SQL data-validation and constraint tests
 cypress/
   e2e/shop-smoke.cy.ts        Cypress smoke tests
   support/e2e.ts              Custom cy.login command
-playwright.config.ts          Projects: api, chromium, firefox, webkit
+playwright.config.ts          Projects: api, db, chromium, firefox, webkit
 cypress.config.ts
 ```
 
 ## Run it locally
 
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 22.13 or newer (the database tests use Node's built-in SQLite module).
 
 ```bash
 npm ci
 npx playwright install        # downloads the test browsers once
 
-npm test                      # all Playwright tests (API + 3 browsers)
+npm test                      # all Playwright tests (API, database, 3 browsers)
 npm run test:api              # API tests only
+npm run test:db               # database tests only (no browser needed)
+npm run test:postman          # Postman collection with Newman
 npm run test:headed           # watch the UI tests in Chromium
 npm run report                # open the HTML report
 
@@ -65,7 +73,9 @@ Base URLs can be changed with the `UI_BASE_URL` and `API_BASE_URL` environment v
 - **Login:** successful login plus 5 data-driven negative cases (locked-out user, wrong password, unknown user, empty fields)
 - **Product list:** sorting by price and name, cart badge when adding and removing products
 - **Checkout:** full purchase of two products, check that item total + tax = total, required-field validation for each form field
-- **API:** read one post, filter by user (data-driven), create, update, delete, not-found handling
+- **API (Playwright):** read one post, filter by user (data-driven), create, update, delete, not-found handling
+- **API (Postman):** the same contract plus request chaining (post → its author) and response-time checks
+- **Database:** 6 business-rule queries on clean data, 4 negative tests with injected defects, 4 constraint tests, an outstanding-balance report
 
 The full list with priorities is in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
