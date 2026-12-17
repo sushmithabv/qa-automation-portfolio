@@ -1,5 +1,5 @@
 // Cypress version of the main smoke checks, to show the same approach in a second framework.
-const PASSWORD = Cypress.env('SAUCE_PASSWORD') ?? 'secret_sauce'; // public demo password
+const PASSWORD = 'secret_sauce'; // public demo password, shown on the shop's own login page
 
 describe('Swag Labs smoke tests (Cypress)', () => {
   it('logs in and adds a product to the cart', () => {
