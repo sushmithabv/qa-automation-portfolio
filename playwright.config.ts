@@ -23,6 +23,11 @@ export default defineConfig({
       use: { baseURL: API_BASE_URL },
     },
     {
+      name: 'db',
+      testDir: './tests/db',
+      testMatch: /.*\.db\.spec\.ts/,
+    },
+    {
       name: 'chromium',
       testDir: './tests/e2e',
       use: { ...devices['Desktop Chrome'], baseURL: UI_BASE_URL },
