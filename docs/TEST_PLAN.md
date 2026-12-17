@@ -10,7 +10,8 @@ Show a maintainable automated regression suite for a small web shop and a REST A
 - Login (positive and negative cases)
 - Product list: sorting, adding and removing products from the cart
 - Checkout: order flow, price calculation, form validation
-- REST API: read, filter, create, update, delete, error handling
+- REST API: read, filter, create, update, delete, error handling (Playwright and Postman/Newman)
+- Billing database: data-validation rules, constraints, a balance report
 
 **Out of scope**
 - Performance, security and accessibility testing
@@ -19,7 +20,7 @@ Show a maintainable automated regression suite for a small web shop and a REST A
 
 ## 3. Approach
 
-- **Test levels:** API tests check the service contract quickly; end-to-end tests cover the most important user journeys only. Detailed input variations are data-driven instead of copied tests.
+- **Test levels:** database tests check data rules directly with SQL; API tests check the service contract quickly; end-to-end tests cover the most important user journeys only. Detailed input variations are data-driven instead of copied tests.
 - **Prioritisation:** tests tagged `@smoke` cover the critical path (login, cart, purchase, API read) and can be run alone with `npx playwright test --grep @smoke`.
 - **Design:** Page Object Model, custom fixtures for setup, test data kept separate from test logic.
 - **Stability:** `data-test` selectors, web-first assertions instead of fixed waits, each test independent of the others, one retry on CI with trace recording so failures can be analysed.
@@ -50,6 +51,13 @@ Show a maintainable automated regression suite for a small web shop and a REST A
 | API-04 | Posts API | PUT replaces a post: 200, updated data returned | Functional | Medium |
 | API-05 | Posts API | DELETE a post: 200 | Functional | Medium |
 | API-06 | Posts API | GET a post that does not exist: 404 | Negative | Medium |
+| PM-01 | Postman | GET post: status, JSON, fields; saves author id | Contract | High |
+| PM-02 | Postman | GET author using the saved id (request chaining), valid email | Functional | Medium |
+| PM-03–07 | Postman | Filter, create, update, delete, not-found | Functional / Negative | Medium |
+| DB-01–06 | Database | Clean data passes each business rule (totals, line amounts, orphans, overpayment, PAID status, inactive customers) | Data validation | High |
+| DB-07 | Database | Outstanding balance per customer is correct | Report | High (smoke) |
+| DB-08–11 | Database | Each validation query finds an injected defect | Negative | High |
+| DB-12–15 | Database | UNIQUE, FOREIGN KEY and CHECK constraints reject invalid data | Constraint | Medium |
 | CY-01–03 | Cypress | Login + add to cart, locked-out user, full checkout | Smoke | High |
 
 ## 5. Exit criteria
