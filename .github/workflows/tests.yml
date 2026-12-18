@@ -60,6 +60,32 @@ jobs:
           path: newman/
           retention-days: 14
 
+  mcp:
+    name: Playwright MCP journey (agent tool check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Drive the shop through the Playwright MCP server
+        run: npm run test:mcp # installs @playwright/mcp and the MCP client SDK, then runs the journey
+      - name: Upload snapshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-snapshots
+          path: mcp-output/
+          retention-days: 14
+
   cypress:
     name: Cypress smoke tests
     runs-on: ubuntu-latest
