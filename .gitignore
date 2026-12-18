@@ -6,3 +6,5 @@ cypress/videos/
 cypress/screenshots/
 .env
 newman/
+mcp-output/
+.playwright-mcp/
