@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@0.0.88",
+        "--isolated",
+        "--test-id-attribute", "data-test",
+        "--allowed-origins", "https://www.saucedemo.com",
+        "--output-dir", "mcp-output"
+      ]
+    }
+  }
+}
