@@ -15,7 +15,8 @@
     "report": "playwright show-report",
     "cy:run": "cypress run",
     "cy:open": "cypress open",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p cypress/tsconfig.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p cypress/tsconfig.json",
+    "test:mcp": "npm install --no-save @playwright/mcp@0.0.88 @modelcontextprotocol/sdk@1.32.3 && node mcp/mcp-journey.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
