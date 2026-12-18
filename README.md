@@ -23,13 +23,29 @@ It tests public demo systems and a local database, so anyone can clone and run i
 | Postman / Newman | A Postman collection (`postman/`) with test scripts, request chaining and an environment file, run headless in CI with Newman and exported as JUnit results |
 | Database / SQL testing | A small utility-billing data model (`sql/`) with SQL queries that check business rules: invoice totals match their lines, line amounts match quantity × price, no orphan records, no overpayments, PAID status only when fully paid. Negative tests insert bad data on purpose to prove each query catches it, and constraint tests check UNIQUE, FOREIGN KEY and CHECK rules |
 | Second framework | A small Cypress suite (`cypress/`) covering the same smoke flows, with a custom `cy.login` command |
-| CI/CD | GitHub Actions runs type checks, all Playwright projects (UI, API, database), the Postman collection and the Cypress suite on every push and pull request, and keeps the reports as artifacts |
+| CI/CD | GitHub Actions runs type checks, all Playwright projects (UI, API, database), the Postman collection, the Playwright MCP journey check and the Cypress suite on every push and pull request, and keeps the reports as artifacts |
 | Stable tests | `data-test` attributes as selectors, web-first assertions (no fixed waits), traces and screenshots on failure, one retry only on CI |
+
+## AI-assisted testing with Claude Code and Playwright MCP
+
+The project is set up so an AI agent (Claude Code) can explore the app in a real browser and help write tests, while a human reviews everything it produces.
+
+| Part | What it does |
+|---|---|
+| `.mcp.json` | Connects Claude Code to the Playwright MCP server, so the agent can open pages, read accessibility snapshots, click and type |
+| `CLAUDE.md` | Project rules the agent must follow: page objects, `data-test` selectors, web-first assertions, no fixed waits |
+| `.claude/skills/explore-journey` | Skill: explore a user journey with the browser tools, write exploratory notes and draft reproducible bug reports |
+| `.claude/skills/write-e2e-test` | Skill: turn a journey into a Playwright test in the project's style, run it on three browsers, fix failures |
+| `.claude/agents/test-reviewer.md` | Subagent that reviews agent-written tests for flakiness, weak assertions and invented steps |
+| `.claude/settings.json` + `.claude/hooks/typecheck.mjs` | Hook that type-checks every edited TypeScript file and sends errors back to the agent |
+| `mcp/mcp-journey.mjs` | Drives the MCP server from a script exactly like an agent does (no LLM needed) and checks login, locked-out user, add to cart and cart. Runs in CI as its own job |
+
+Try it: open the project in Claude Code, approve the `playwright` MCP server, then run `/explore-journey checkout with two products`.
 
 ## Project structure
 
 ```
-.github/workflows/tests.yml   CI pipeline (Playwright, Postman and Cypress jobs)
+.github/workflows/tests.yml   CI pipeline (Playwright, Postman, MCP and Cypress jobs)
 docs/TEST_PLAN.md             Test strategy, scope and test case list
 postman/                      Postman collection + environment (run with Newman)
 sql/                          Billing schema and seed data for database tests
@@ -45,6 +61,8 @@ cypress/
   support/e2e.ts              Custom cy.login command
 playwright.config.ts          Projects: api, db, chromium, firefox, webkit
 cypress.config.ts
+mcp/mcp-journey.mjs           Scripted Playwright MCP journey check
+.mcp.json, CLAUDE.md, .claude/ Claude Code setup: MCP server, rules, skills, subagent, hook
 ```
 
 ## Run it locally
@@ -58,6 +76,7 @@ npx playwright install        # downloads the test browsers once
 npm test                      # all Playwright tests (API, database, 3 browsers)
 npm run test:api              # API tests only
 npm run test:db               # database tests only (no browser needed)
+npm run test:mcp              # Playwright MCP journey check
 npm run test:postman          # Postman collection with Newman
 npm run test:headed           # watch the UI tests in Chromium
 npm run report                # open the HTML report
